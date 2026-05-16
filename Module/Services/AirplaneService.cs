@@ -12,7 +12,7 @@ public class AirplaneService : IApiService<Airplane>
         _context = context;
     }
 
-    public object Users { get; internal set; }
+    public List<User> Users { get; set; } = new List<User>();
 
     public async Task<Airplane> AddAsync(Airplane airplane)
     {
@@ -53,7 +53,7 @@ public class AirplaneService : IApiService<Airplane>
 #pragma warning restore CS8603 // Possible null reference return.
     }
 
-    public async Task<Airplane> UpdateAsync(int id, Airplane item)
+    public async Task<Airplane?> UpdateAsync(int id, Airplane item)
     {
         var existingPlane = await _context.Airplanes.FindAsync(id);
         if (existingPlane != null)
@@ -71,6 +71,6 @@ public class AirplaneService : IApiService<Airplane>
 
     internal async Task SaveChangesAsync()
     {
-        throw new NotImplementedException();
+        await _context.SaveChangesAsync();
     }
 }

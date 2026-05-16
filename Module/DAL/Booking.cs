@@ -2,17 +2,15 @@ namespace mcv_project2024.Module.DAL
 {
     public class Booking
     {
-        public int BookingID { get; set; } // מפתח ראשי
-        public int PassengerID { get; set; } // מזהה נוסע
-        public int FlightId { get; set; } // מפתח זר ל-Flight
+        public int BookingID { get; set; }
+        public int PassengerID { get; set; }
+        public int FlightId { get; set; }
 
         public Booking(int passengerId, int flightId)
         {
-            PassengerID = passengerId; // השתמש במאפיינים ב-CamelCase
+            PassengerID = passengerId;
             FlightId = flightId;
         }
-
-        // קונסטרוקטור ברירת מחדל
         public Booking() { }
     }
 }

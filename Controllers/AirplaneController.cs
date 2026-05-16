@@ -17,19 +17,18 @@ namespace mcv_project2024.Controllers
 
         // Create Airplane
         [HttpPost("create")]
-        public async Task<IActionResult> Create([FromBody] AirplaneDto airplaneDto)
+        public async Task<IActionResult> PUT([FromBody] AirplaneDto airplaneDto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
             var newAirplane = new Airplane(airplaneDto.Manufacturer, airplaneDto.Nickname, airplaneDto.YearOfManufacture, airplaneDto.ImageUrl);
             var createdAirplane = await _airplaneService.AddAsync(newAirplane); // Using the service to add the airplane
-            return CreatedAtAction(nameof(GetById), new { id = createdAirplane.AirplaneId }, createdAirplane); // Return 201 status with the new airplane's details
+            return CreatedAtAction(nameof(GET), new { id = createdAirplane.AirplaneId }, createdAirplane); // Return 201 status with the new airplane's details
         }
 
-        // Get Airplane by ID
         [HttpGet("get by/{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> GET(int id)
         {
             var airplane = await _airplaneService.GetByIdAsync(id);
             if (airplane == null)
@@ -40,7 +39,7 @@ namespace mcv_project2024.Controllers
 
         // Get all airplanes
         [HttpGet("all")]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GET()
         {
             var airplanes = await _airplaneService.GetAllAsync();
             return Ok(airplanes);
@@ -48,7 +47,7 @@ namespace mcv_project2024.Controllers
 
         // Update airplane
         [HttpPut("update/{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] AirplaneDto airplaneDto)
+        public async Task<IActionResult> PUT(int id, [FromBody] AirplaneDto airplaneDto)
         {
             var updatedPlane = new Airplane(airplaneDto.Manufacturer, airplaneDto.Nickname, airplaneDto.YearOfManufacture, airplaneDto.ImageUrl);
             var airplane = await _airplaneService.UpdateAsync(id, updatedPlane);
@@ -61,7 +60,7 @@ namespace mcv_project2024.Controllers
 
         // Delete airplane
         [HttpDelete("delete/{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> DELETE(int id)
         {
             var result = await _airplaneService.DeleteAsync(id);
             if (result)

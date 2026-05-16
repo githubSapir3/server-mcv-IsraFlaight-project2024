@@ -7,8 +7,8 @@ namespace mcv_project2024.Module.DAL
     {
         public int FlightId { get; set; }
         public int AirplaneId { get; set; }
-        public string DepartureLocation { get; set; }
-        public string ArrivalLocation { get; set; }
+        public string DepartureLocation { get; set; } = string.Empty;
+        public string ArrivalLocation { get; set; } = string.Empty;
         public DateTime DepartureTime { get; set; }
         public DateTime ArrivalTime { get; set; }
 

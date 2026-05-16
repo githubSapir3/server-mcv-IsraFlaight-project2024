@@ -14,7 +14,7 @@ public class BookingService
     }
 
 
-    public async Task<BookingDto> GetByIdAsync(int id)
+    public async Task<BookingDto?> GetByIdAsync(int id)
     {
         var bookingWithFlight = await (from booking in _context.Bookings
                                        join flight in _context.Flights
@@ -63,7 +63,7 @@ public class BookingService
     }
 
     // Update an existing booking
-    public async Task<Booking> UpdateAsync(int id, Booking updatedBooking)
+    public async Task<Booking?> UpdateAsync(int id, Booking updatedBooking)
     {
         var booking = await _context.Bookings.FindAsync(id);
         if (booking != null)
@@ -77,7 +77,7 @@ public class BookingService
         return null;
     }
 
-    // Delete a booking
+    
     public async Task<bool> DeleteAsync(int id)
     {
         var booking = await _context.Bookings.FindAsync(id);
@@ -105,5 +105,10 @@ public class BookingService
                                          }).ToListAsync();
 
         return bookingsWithFlights;
+    }
+
+    public Task<Booking?> GetBookingByIdAsync(int id)
+    {
+        return _context.Bookings.FirstOrDefaultAsync(b => b.BookingID == id);
     }
 }

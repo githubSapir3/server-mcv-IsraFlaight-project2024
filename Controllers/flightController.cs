@@ -20,7 +20,7 @@ namespace mcv_project2024.Controllers
 
         // Creat flight
         [HttpPost("create")]
-        public async Task<IActionResult> Create([FromBody] Flight flight)
+        public async Task<IActionResult> PUT([FromBody] Flight flight)
         {
             try
             {
@@ -32,7 +32,7 @@ namespace mcv_project2024.Controllers
                     flight.ArrivalTime
                 );
 
-                return CreatedAtAction(nameof(GetById), new { id = newFlight.FlightId }, newFlight);
+                return CreatedAtAction(nameof(GET), new { id = newFlight.FlightId }, newFlight);
             }
             catch (Exception ex)
             {
@@ -43,7 +43,7 @@ namespace mcv_project2024.Controllers
 
         // Get all flight
         [HttpGet("all")]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GET()
         {
             var flights = await _flightService.GetAllAsync();
             return Ok(flights);
@@ -52,7 +52,7 @@ namespace mcv_project2024.Controllers
 
         // Get Flight by ID
         [HttpGet("getBy/{id}")]
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> GET(int id)
         {
             var flight = await _flightService.GetByIdAsync(id);
             if (flight == null)
@@ -65,12 +65,12 @@ namespace mcv_project2024.Controllers
 
         // Update flight
         [HttpPut("update/{id}")]
-        public async Task<IActionResult> Update(int id, [FromBody] Flight flight)
+        public async Task<IActionResult> PUT(int id, [FromBody] Flight flight)
         {
             try
             {
                 var updatedFlight = await _flightService.UpdateAsync(id, flight);
-                if (updatedFlight != null)
+                if (updatedFlight)
                 {
                     return Ok(updatedFlight);
                 }
@@ -84,9 +84,8 @@ namespace mcv_project2024.Controllers
 
         
 
-        // Delete flight
         [HttpDelete("delete/{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> DELETE(int id)
         {
             var result = await _flightService.DeleteAsync(id);
             if (result)
@@ -96,10 +95,10 @@ namespace mcv_project2024.Controllers
             return NotFound($"Flight with ID {id} not found.");
         }
 
-        [HttpGet("landing-in-tlv")]
-        public async Task<IActionResult> GetLandingFlightsInTLV([FromQuery] DateTime currentTime, [FromQuery] DateTime endTime)
+        [HttpGet("landing-in-airport")]
+        public async Task<IActionResult> GetLandingFlightsInAirport([FromQuery] string AirportName, [FromQuery] DateTime currentTime, [FromQuery] DateTime endTime)
         {
-            var flights = await _flightService.GetLandingFlightsInTLVAsync(currentTime, endTime);
+            var flights = await _flightService.GetLandingFlightsInAirportAsync(AirportName, currentTime, endTime);
             return Ok(flights);
         }
     }

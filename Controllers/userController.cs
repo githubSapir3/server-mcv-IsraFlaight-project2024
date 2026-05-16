@@ -5,106 +5,132 @@ using mcv_project2024.DO;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 
-[Route("api/[controller]")]
-[ApiController]
-public class UsersController : ControllerBase
+namespace mcv_project2024.Controllers
 {
-    private readonly UserService _userService;  // הזרקת השירות
- 
-    public UsersController(ApplicationDbContext context, UserService userService)
+    [Route("api/[controller]")]
+    [ApiController]
+    public class UsersController : ControllerBase, ICRUD<User>
     {
-        _userService = userService;   // הזרקת השירות
-    }
+        private readonly UserService _userService;  // Injecting UserService
 
-    // פונקציה ליצירת משתמש חדש
-    [HttpPost("create")]
-    public async Task<IActionResult> Create([FromBody] User userDto)
-    {
-        if (userDto == null)
+        public UsersController(ApplicationDbContext context, UserService userService)
         {
-            return BadRequest("Invalid data.");
+            _userService = userService;   
         }
 
-        var result = await _userService.CreateUserAsync(userDto);  // שימוש בשירות שהוזרק
-
-        if (!result)
+        [HttpPut("update/{id}")]
+        public async Task<IActionResult> PUT([FromRoute] int id, [FromBody] User updateDto)
         {
-            return BadRequest("User creation failed.");
+            if (updateDto == null)
+            {
+                return BadRequest("Invalid user data.");
+            }
+
+            var existingUser = await _userService.GetUserByIdAsync(id);
+            if (existingUser == null)
+            {
+                return NotFound("User not found.");
+            }
+
+            var result = await _userService.UpdateUserDetailsAsync(updateDto);
+
+            if (!result)
+            {
+                return BadRequest("User update failed.");
+            }
+
+            return Ok("User updated successfully.");
+
         }
 
-        return Ok("User created successfully.");
-    }
 
-    // פונקציה לאימות משתמש
-    [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginInfo loginDto)
-    {
-        if (loginDto == null)
+        [HttpDelete("delete/{id}")]
+        public async Task<IActionResult> DELETE([FromBody] int id)
         {
-            return BadRequest("Invalid login data.");
+            var result = await _userService.DeleteUserAsync(id);
+
+            if (!result)
+            {
+                return NotFound("User not found or deletion failed.");
+            }
+
+            return Ok("User deleted successfully.");
         }
 
-        var user = await _userService.LoginAsync(loginDto);  // שימוש בשירות שהוזרק
-
-        if (user == null)
+        [HttpGet("getById/{id}")]
+        public async Task<IActionResult> GET(int id)
         {
-            return Unauthorized("Invalid credentials.");
+            var user = await _userService.GetUserByIdAsync(id);
+
+            if (user == null)
+            {
+                return NotFound("User not found.");
+            }
+
+            return Ok(user);
         }
 
-        return Ok(user);
-    }
-
-    // פונקציה לעדכון פרטי משתמש
-    [HttpPut("update/{id}")]
-    public async Task<IActionResult> Update( [FromBody] User updateDto)
-    {
-        if (updateDto == null)
+        [HttpGet("getBy/{id}")]
+        public async Task<IActionResult> GET(string id)
         {
-            return BadRequest("Invalid update data.");
+            if (!int.TryParse(id, out int userId))
+            {
+                return BadRequest("Invalid ID format.");
+            }
+
+            return await GET(userId);
         }
 
-        var result = await _userService.UpdateUserDetailsAsync(updateDto);  // שימוש בשירות שהוזרק
-
-        if (!result)
+        [HttpGet("getAll")]
+        public async Task<IActionResult> GET()
         {
-            return BadRequest("Update failed.");
+            var users = await _userService.GetAllUsersAsync();
+            var result = users.Select(u => new
+            {
+                u.UserId,
+                u.FullName,
+                u.LastLoginTime
+            });
+            return Ok(result);
         }
 
-        return Ok("User updated successfully.");
-    }
 
-    // פונקציה למחיקת לקוח
-    [HttpDelete("delete/{id}")]
-    public async Task<IActionResult> Delete([FromBody] int id)
-    {
-        var result = await _userService.DeleteUserAsync(id);
-
-        if (!result)
+        [HttpPost("create")]
+        public async Task<IActionResult> PUT([FromBody] User userDto)
         {
-            return NotFound("User not found or deletion failed.");
+            if (userDto == null)
+            {
+                return BadRequest("Invalid data.");
+            }
+
+            var result = await _userService.CreateUserAsync(userDto);  // שימוש בשירות שהוזרק
+
+            if (!result)
+            {
+                return BadRequest("User creation failed.");
+            }
+
+            return Ok("User created successfully.");
         }
 
-        return Ok("User deleted successfully.");
+        
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginInfo loginDto)
+        {
+            if (loginDto == null)
+            {
+                return BadRequest("Invalid login data.");
+            }
+
+            var user = await _userService.LoginAsync(loginDto);  // שימוש בשירות שהוזרק
+
+            if (user == null)
+            {
+                return Unauthorized("Invalid credentials.");
+            }
+
+            return Ok(user);
+        }
+
     }
-
-    // פונקציה להצגת פרטי לקוח לפי מזהה
-    [HttpGet("getBy/{id}")]
-public async Task<IActionResult> GetById(string id)
-{
-    // המרת ה-ID ל-int
-    if (!int.TryParse(id, out int userId))
-    {
-        return BadRequest("Invalid ID format.");
-    }
-
-    var user = await _userService.GetUserByIdAsync(userId);
-
-    if (user == null)
-    {
-        return NotFound("User not found.");
-    }
-
-    return Ok(user);
-}
-
 }

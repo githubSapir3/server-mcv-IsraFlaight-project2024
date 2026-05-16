@@ -58,9 +58,19 @@ public class FlightService
     }
 
     // Function to get a flight by ID
-    public async Task<Flight> GetByIdAsync(int id)
+    public async Task<Flight?> GetByIdAsync(int id)
     {
         return await _context.Flights.FindAsync(id);
+    }
+
+    public async Task<Flight> GetFlightByIdAsync(int id)
+    {
+        var flight = await _context.Flights.FindAsync(id);
+        if (flight == null)
+        {
+            throw new KeyNotFoundException($"Flight {id} not found");
+        }
+        return flight;
     }
 
     // Function to update a flight
@@ -81,10 +91,10 @@ public class FlightService
         return false;
     }
 
-    public async Task<List<Flight>> GetLandingFlightsInTLVAsync(DateTime currentTime, DateTime endTime)
+    public async Task<List<Flight>> GetLandingFlightsInAirportAsync(string AirportName, DateTime currentTime, DateTime endTime)
     {
     return await _context.Flights
-        .Where(flight => flight.ArrivalLocation == "Tel Aviv" && flight.ArrivalTime >= currentTime && flight.ArrivalTime <= endTime)
+        .Where(flight => flight.ArrivalLocation == AirportName && flight.ArrivalTime >= currentTime && flight.ArrivalTime <= endTime)
         .ToListAsync();
     }
 
